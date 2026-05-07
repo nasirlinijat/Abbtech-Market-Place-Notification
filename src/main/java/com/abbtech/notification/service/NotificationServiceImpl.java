@@ -26,6 +26,7 @@ public class NotificationServiceImpl implements NotificationService {
         Notification notification = new Notification();
         notification.setMessage(request.message());
         notification.setStatus(request.status() == null ? NotificationStatus.NEW : request.status());
+        notification.setUserId(request.userId());
 
         return mapToResponse(notificationRepository.save(notification));
     }
@@ -65,7 +66,16 @@ public class NotificationServiceImpl implements NotificationService {
     }
 
     private ResponseNotificationDto mapToResponse(Notification notification) {
-        return null;
+        return new ResponseNotificationDto(
+                notification.getId(),
+                Long.valueOf(notification.getUserId()), // convert String -> Long
+                notification.getUserId(),
+                notification.getMessage(),
+                notification.getStatus(),
+                notification.getCreatedAt(),
+                notification.getUpdatedAt(),
+                notification.getReadAt()
+        );
     }
 
     private Notification findNotificationByIdOrThrow(Long id) {

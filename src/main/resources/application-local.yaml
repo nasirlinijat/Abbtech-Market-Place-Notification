@@ -20,3 +20,20 @@ spring:
     generate-ddl: false
     hibernate:
       ddl-auto: validate
+  kafka:
+    consumer:
+      key-deserializer: org.springframework.kafka.support.serializer.ErrorHandlingDeserializer
+      value-deserializer: org.springframework.kafka.support.serializer.ErrorHandlingDeserializer
+      properties:
+        # Delegates
+        spring.deserializer.key.delegate.class: org.apache.kafka.common.serialization.StringDeserializer
+        spring.deserializer.value.delegate.class: org.springframework.kafka.support.serializer.JsonDeserializer
+
+        # This is the line that fixes your specific error:
+        spring.json.value.default.type: "com.abbtech.notification.dto.RequestNotificationDto"
+
+        # Ensure these are also present
+        spring.json.use.type.headers: false
+        spring.json.trusted.packages: "*"
+      enable-auto-commit: false
+

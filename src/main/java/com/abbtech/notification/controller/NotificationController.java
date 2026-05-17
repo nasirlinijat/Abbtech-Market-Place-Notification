@@ -30,7 +30,7 @@ public class NotificationController {
     }
 
     @GetMapping("/users/{userId}")
-    public List<ResponseNotificationDto> getByUserId(@PathVariable Long userId) {
+    public List<ResponseNotificationDto> getByUserId(@PathVariable String userId) {
         return notificationService.getByUserId(userId);
     }
 

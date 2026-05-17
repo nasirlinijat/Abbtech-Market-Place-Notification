@@ -6,8 +6,7 @@ import java.time.LocalDateTime;
 
 public record ResponseNotificationDto(
         Long id,
-        Long userId,
-        String username,
+        String userId,
         String message,
         NotificationStatus status,
         LocalDateTime createdAt,

@@ -12,7 +12,7 @@ public interface NotificationService {
 
     ResponseNotificationDto getById(Long id);
 
-    List<ResponseNotificationDto> getByUserId(Long userId);
+    List<ResponseNotificationDto> getByUserId(String userId);
 
     ResponseNotificationDto updateStatus(Long id, RequestNotificationStatusDto request);
 

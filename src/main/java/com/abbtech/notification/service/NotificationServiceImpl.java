@@ -1,5 +1,7 @@
 package com.abbtech.notification.service;
 
+import com.abbtech.notification.common.exception.NotificationErrorEnum;
+import com.abbtech.notification.common.exception.NotificationException;
 import com.abbtech.notification.dto.RequestNotificationDto;
 import com.abbtech.notification.dto.RequestNotificationStatusDto;
 import com.abbtech.notification.dto.ResponseNotificationDto;
@@ -10,6 +12,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.Clock;
 import java.time.LocalDateTime;
 import java.util.List;
 
@@ -18,11 +21,11 @@ import java.util.List;
 public class NotificationServiceImpl implements NotificationService {
 
     private final NotificationRepository notificationRepository;
+    private final Clock clock;
 
     @Override
     @Transactional
     public ResponseNotificationDto create(RequestNotificationDto request) {
-
         Notification notification = new Notification();
         notification.setMessage(request.message());
         notification.setStatus(request.status() == null ? NotificationStatus.NEW : request.status());
@@ -39,7 +42,7 @@ public class NotificationServiceImpl implements NotificationService {
 
     @Override
     @Transactional(readOnly = true)
-    public List<ResponseNotificationDto> getByUserId(Long userId) {
+    public List<ResponseNotificationDto> getByUserId(String userId) {
         return notificationRepository.findByUserIdOrderByCreatedAtDesc(userId)
                 .stream()
                 .map(this::mapToResponse)
@@ -53,7 +56,7 @@ public class NotificationServiceImpl implements NotificationService {
         notification.setStatus(request.status());
 
         if (request.status() == NotificationStatus.READ && notification.getReadAt() == null) {
-            notification.setReadAt(LocalDateTime.now());
+            notification.setReadAt(LocalDateTime.now(clock));
         }
 
         return mapToResponse(notificationRepository.save(notification));
@@ -68,7 +71,6 @@ public class NotificationServiceImpl implements NotificationService {
     private ResponseNotificationDto mapToResponse(Notification notification) {
         return new ResponseNotificationDto(
                 notification.getId(),
-                Long.valueOf(notification.getUserId()), // convert String -> Long
                 notification.getUserId(),
                 notification.getMessage(),
                 notification.getStatus(),
@@ -79,8 +81,7 @@ public class NotificationServiceImpl implements NotificationService {
     }
 
     private Notification findNotificationByIdOrThrow(Long id) {
-        return notificationRepository.findById(id).orElse(null);
-
+        return notificationRepository.findById(id)
+                .orElseThrow(() -> new NotificationException(NotificationErrorEnum.NOTIFICATION_NOT_FOUND));
     }
-
 }
